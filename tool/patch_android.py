@@ -1,0 +1,33 @@
+"""Add permissions and the background audio service to the generated manifest."""
+from pathlib import Path
+
+p = Path("android/app/src/main/AndroidManifest.xml")
+s = p.read_text()
+
+perms = "".join(
+    f'    <uses-permission android:name="android.permission.{n}"/>\n'
+    for n in ["INTERNET", "WAKE_LOCK", "FOREGROUND_SERVICE",
+              "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "READ_MEDIA_AUDIO"]
+)
+perms += ('    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" '
+          'android:maxSdkVersion="32"/>\n')
+s = s.replace("    <application", perms + "    <application", 1)
+s = s.replace('android:name=".MainActivity"',
+              'android:name="com.ryanheise.audioservice.AudioServiceActivity"')
+service = """
+        <service android:name="com.ryanheise.audioservice.AudioService"
+            android:foregroundServiceType="mediaPlayback" android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService"/>
+            </intent-filter>
+        </service>
+        <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON"/>
+            </intent-filter>
+        </receiver>
+    </application>"""
+s = s.replace("\n    </application>", service, 1)
+assert "AudioServiceActivity" in s and "MediaButtonReceiver" in s, "patch failed"
+p.write_text(s)
