@@ -119,7 +119,7 @@ class _Home extends StatelessWidget {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('SN Music',
+                            const Text('SN Music ❄',
                                 style: TextStyle(
                                     color: accent,
                                     fontWeight: FontWeight.w800,
@@ -183,7 +183,7 @@ class _Hero extends StatelessWidget {
               gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [accent, accent2]),
+                  colors: [Color(0xFF38BDF8), Color(0xFF6366F1)]),
             ),
             child: InkWell(
               onTap: () {

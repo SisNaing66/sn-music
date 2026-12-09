@@ -57,4 +57,5 @@ const _text = <String, List<String>>{
   'downloadDone': ['Music/SN Music ထဲ သိမ်းပြီးပါပြီ', 'Saved to Music/SN Music', 'บันทึกไว้ใน Music/SN Music แล้ว', '已保存到 Music/SN Music', 'Music/SN Music に保存しました', 'Music/SN Music에 저장했어요', 'Music/SN Music में सहेजा गया', 'Đã lưu vào Music/SN Music', 'Disimpan di Music/SN Music', 'Guardado en Music/SN Music'],
   'downloadFail': ['ဒေါင်းလုဒ် မအောင်မြင်ပါ', 'Download failed', 'ดาวน์โหลดไม่สำเร็จ', '下载失败', 'ダウンロードに失敗しました', '다운로드 실패', 'डाउनलोड विफल', 'Tải xuống thất bại', 'Gagal mengunduh', 'Error al descargar'],
   'played': ['နောက်ဆုံး နားထောင်ထားတာ', 'Recently played', 'เล่นล่าสุด', '最近播放', '最近再生した曲', '최근 재생', 'हाल में चलाए गए', 'Nghe gần đây', 'Baru diputar', 'Escuchado recientemente'],
+  'snow': ['နှင်းကျတဲ့ ဆောင်းရာသီ', 'Falling snow', 'หิมะตก', '飘雪效果', '雪を降らせる', '눈 내리는 효과', 'बर्फबारी', 'Tuyết rơi', 'Salju turun', 'Nieve cayendo'],
 };

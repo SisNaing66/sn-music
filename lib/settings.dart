@@ -21,6 +21,12 @@ class SettingsPage extends StatelessWidget {
         builder: (context, _) => Scaffold(
           appBar: AppBar(title: Text(tr('settings'))),
           body: ListView(children: [
+            SwitchListTile(
+              title: Text(tr('snow')),
+              secondary: const Icon(Icons.ac_unit_rounded, color: accent),
+              value: store.snow,
+              onChanged: store.setSnow,
+            ),
             Heading(tr('language')),
             for (final entry in languages.entries)
               option(entry.value, store.language == entry.key,

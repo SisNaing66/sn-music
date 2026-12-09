@@ -68,7 +68,9 @@ class _LibraryPageState extends State<LibraryPage> {
                   child: Wrap(spacing: 8, children: [
                     for (final (i, key) in ['phone', 'favorites'].indexed)
                       ChoiceChip(
-                        label: Text(tr(key)),
+                        label: Text(tr(key),
+                            style: TextStyle(
+                                color: filter == i ? Colors.white : null)),
                         selected: filter == i,
                         showCheckmark: false,
                         selectedColor: accent,

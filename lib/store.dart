@@ -22,6 +22,7 @@ class Store extends ChangeNotifier {
   final Map<String, Song> _savedOnline = {};
 
   String language = 'my';
+  bool snow = true;
   bool loading = true;
   String? localError;
 
@@ -50,6 +51,7 @@ class Store extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     favorites = (_prefs.getStringList('favorites') ?? []).toSet();
     language = _prefs.getString('language') ?? 'my';
+    snow = _prefs.getBool('snow') ?? true;
     _history = _prefs.getStringList('history') ?? [];
     player.sequenceStateStream.listen((state) {
       final item = state.currentSource?.tag;
@@ -117,6 +119,12 @@ class Store extends ChangeNotifier {
     ].take(20).toList();
     notifyListeners();
     await _prefs.setStringList('history', _history);
+  }
+
+  Future<void> setSnow(bool value) async {
+    snow = value;
+    notifyListeners();
+    await _prefs.setBool('snow', value);
   }
 
   Future<void> setLanguage(String code) async {
