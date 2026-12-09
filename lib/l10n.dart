@@ -58,5 +58,6 @@ const _text = <String, List<String>>{
   'low': ['နိမ့် (data သက်သာ)', 'Low (saves data)', 'ต่ำ (ประหยัดเน็ต)', '低（省流量）', '低（通信量節約）', '낮음 (데이터 절약)', 'कम (डेटा बचत)', 'Thấp (tiết kiệm dữ liệu)', 'Rendah (hemat data)', 'Baja (ahorra datos)'],
   'normal': ['ပုံမှန်', 'Normal', 'ปกติ', '标准', '標準', '보통', 'सामान्य', 'Bình thường', 'Normal', 'Normal'],
   'high': ['မြင့်', 'High', 'สูง', '高', '高', '높음', 'उच्च', 'Cao', 'Tinggi', 'Alta'],
+  'youtube': ['YouTube မှာ ရှာမယ်', 'Search on YouTube', 'ค้นหาใน YouTube', '在 YouTube 上搜索', 'YouTube で検索', 'YouTube에서 검색', 'YouTube पर खोजें', 'Tìm trên YouTube', 'Cari di YouTube', 'Buscar en YouTube'],
   'qualityNote': ['ရေဒီယိုအတွက်သာ သက်ရောက်ပါတယ်။ တခြားသီချင်းတွေကို မူရင်းအတိုင်း ဖွင့်ပါတယ်။', 'Applies to radio only. Other songs play in their original quality.', 'ใช้กับวิทยุเท่านั้น เพลงอื่นเล่นตามคุณภาพต้นฉบับ', '仅适用于电台。其他歌曲按原始音质播放。', 'ラジオにのみ適用されます。他の曲は元の音質で再生されます。', '라디오에만 적용됩니다. 다른 곡은 원본 음질로 재생됩니다.', 'केवल रेडियो पर लागू। बाकी गाने मूल गुणवत्ता में चलते हैं।', 'Chỉ áp dụng cho đài. Bài khác phát theo chất lượng gốc.', 'Hanya untuk radio. Lagu lain diputar dengan kualitas asli.', 'Solo se aplica a la radio. Lo demás suena en su calidad original.'],
 };

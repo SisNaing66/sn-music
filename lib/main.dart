@@ -15,6 +15,7 @@ Future<void> main() async {
     androidNotificationChannelId: 'com.example.sn_music.audio',
     androidNotificationChannelName: 'Music',
     androidNotificationOngoing: true,
+    androidNotificationIcon: 'drawable/ic_stat_music',
   );
   await store.loadSettings();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(

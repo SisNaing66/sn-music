@@ -6,6 +6,7 @@ import 'main.dart';
 import 'songs.dart';
 import 'store.dart';
 import 'widgets.dart';
+import 'youtube.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -48,6 +49,13 @@ class _SearchPageState extends State<SearchPage> {
     });
   }
 
+  void openYouTube() {
+    if (query.isEmpty) return;
+    player.pause();
+    Navigator.push(
+        context, MaterialPageRoute(builder: (_) => YouTubePage(query)));
+  }
+
   @override
   void dispose() {
     timer?.cancel();
@@ -67,6 +75,8 @@ class _SearchPageState extends State<SearchPage> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
               child: TextField(
                 onChanged: changed,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => openYouTube(),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: surface,
@@ -80,6 +90,20 @@ class _SearchPageState extends State<SearchPage> {
             ),
             Expanded(
               child: ListView(children: [
+                if (query.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFFD32F2F),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14)),
+                      icon: const Icon(Icons.smart_display_rounded),
+                      label: Text('${tr('youtube')}: $query',
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      onPressed: openYouTube,
+                    ),
+                  ),
                 if (mine.isNotEmpty) Heading(tr('phone')),
                 for (var i = 0; i < mine.length; i++) SongTile(mine, i),
                 if (query.isNotEmpty) Heading(tr('online')),

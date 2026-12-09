@@ -1,4 +1,5 @@
 """Add permissions and the background audio service to the generated manifest."""
+import shutil
 from pathlib import Path
 
 p = Path("android/app/src/main/AndroidManifest.xml")
@@ -40,3 +41,10 @@ keep = Path("android/app/src/main/res/raw/keep.xml")
 keep.parent.mkdir(parents=True, exist_ok=True)
 keep.write_text('<resources xmlns:tools="http://schemas.android.com/tools" '
                 'tools:keep="@drawable/*,@mipmap/*"/>\n')
+
+# launcher icon, notification icon and app name
+shutil.copytree(Path(__file__).parent / "res", "android/app/src/main/res",
+                dirs_exist_ok=True)
+manifest = p.read_text()
+assert 'android:label="sn_music"' in manifest, "label not found"
+p.write_text(manifest.replace('android:label="sn_music"', 'android:label="SN Music"'))

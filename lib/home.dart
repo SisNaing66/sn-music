@@ -112,6 +112,12 @@ class _Home extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 14, 8, 14),
                   child: Row(children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset('assets/logo.png',
+                          width: 52, height: 52),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
