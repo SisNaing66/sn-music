@@ -4,7 +4,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 class Song {
   Song(this.id, this.title, this.artist, this.uri,
-      {this.art, this.assetId, this.added, this.live = false});
+      {this.art, this.assetId, this.added, this.downloadable = false});
   final String id, title, artist;
   final Uri uri;
   final Uri? art;
@@ -13,8 +13,8 @@ class Song {
   final String? assetId;
   final DateTime? added;
 
-  /// A radio station.
-  final bool live;
+  /// The artist allows this online track to be downloaded.
+  final bool downloadable;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -22,12 +22,13 @@ class Song {
         'artist': artist,
         'uri': '$uri',
         'art': art?.toString(),
-        'live': live,
+        'downloadable': downloadable,
       };
 
   static Song fromJson(Map<String, dynamic> m) => Song(m['id'] as String,
       m['title'] as String, m['artist'] as String, Uri.parse(m['uri'] as String),
-      art: httpsUri(m['art']), live: m['live'] == true);
+      art: httpsUri(m['art']),
+      downloadable: m['downloadable'] == true);
 }
 
 Uri? httpsUri(Object? value) {
@@ -76,18 +77,19 @@ Future<List<Song>> loadLocalSongs() async {
 
 Future<dynamic> _getJson(Uri url) async {
   final res = await http.get(url,
-      headers: {'User-Agent': 'SNMusic/0.3'}).timeout(
+      headers: {'User-Agent': 'SNMusic/0.5'}).timeout(
       const Duration(seconds: 15));
   if (res.statusCode != 200) throw 'HTTP ${res.statusCode}';
   return jsonDecode(utf8.decode(res.bodyBytes));
 }
 
 /// Trending tracks from Audius, or search results when [query] is given.
-Future<List<Song>> loadAudius([String query = '']) async {
+Future<List<Song>> loadAudius([String query = '', String time = 'week']) async {
   final url = Uri.https(
       'api.audius.co', '/v1/tracks/${query.isEmpty ? 'trending' : 'search'}', {
     'app_name': 'SNMusic',
-    if (query.isNotEmpty) 'query': query,
+    if (query.isNotEmpty) 'query': query else 'time': time,
+    'limit': '100',
   });
   final data = (await _getJson(url))['data'] as List;
   return [
@@ -100,43 +102,10 @@ Future<List<Song>> loadAudius([String query = '']) async {
           Uri.https('api.audius.co', '/v1/tracks/${m['id']}/stream',
               {'app_name': 'SNMusic'}),
           art: httpsUri(m['artwork']?['480x480']),
+          downloadable: m['is_downloadable'] == true &&
+              m['is_download_gated'] != true &&
+              m['access']?['download'] != false,
         ),
   ];
 }
 
-/// Popular radio stations whose bitrate fits the chosen quality.
-Future<List<Song>> loadRadio(String quality) async {
-  final range = switch (quality) {
-    'low' => {'bitrateMin': '1', 'bitrateMax': '64'},
-    'high' => {'bitrateMin': '160'},
-    _ => {'bitrateMin': '65', 'bitrateMax': '159'},
-  };
-  Object error = 'radio';
-  for (final host in ['de1', 'de2', 'fi1']) {
-    try {
-      final data = await _getJson(Uri.https(
-          '$host.api.radio-browser.info', '/json/stations/search', {
-        ...range,
-        'order': 'clickcount',
-        'reverse': 'true',
-        'hidebroken': 'true',
-        'is_https': 'true',
-        'limit': '60',
-      })) as List;
-      return [
-        for (final m in data)
-          Song(
-            'radio-${m['stationuuid']}',
-            (m['name'] as String).trim(),
-            '${m['country']} • ${m['bitrate']} kbps',
-            Uri.parse(m['url_resolved'] as String),
-            art: httpsUri(m['favicon']),
-            live: true,
-          ),
-      ];
-    } catch (e) {
-      error = e;
-    }
-  }
-  throw error;
-}

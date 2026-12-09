@@ -21,15 +21,6 @@ class SettingsPage extends StatelessWidget {
         builder: (context, _) => Scaffold(
           appBar: AppBar(title: Text(tr('settings'))),
           body: ListView(children: [
-            Heading(tr('quality')),
-            for (final q in ['low', 'normal', 'high'])
-              option(tr(q), store.quality == q, () => store.setQuality(q)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Text(tr('qualityNote'),
-                  style:
-                      const TextStyle(fontSize: 12, color: Colors.white54)),
-            ),
             Heading(tr('language')),
             for (final entry in languages.entries)
               option(entry.value, store.language == entry.key,

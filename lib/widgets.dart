@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'download.dart';
 import 'l10n.dart';
 import 'main.dart';
 import 'songs.dart';
@@ -169,6 +170,15 @@ void songMenu(BuildContext context, Song song) {
               store.toggleFavorite(song);
             },
           ),
+          if (song.downloadable && !downloader.has(song))
+            ListTile(
+              leading: const Icon(Icons.download_rounded),
+              title: Text(tr('download')),
+              onTap: () {
+                Navigator.pop(sheet);
+                startDownload(context, song);
+              },
+            ),
           if (song.assetId != null)
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded,
@@ -215,10 +225,14 @@ class SongTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, color: Colors.white54)),
-            trailing: IconButton(
-              icon: const Icon(Icons.more_vert_rounded, color: Colors.white54),
-              onPressed: () => songMenu(context, song),
-            ),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              DownloadButton(song),
+              IconButton(
+                icon:
+                    const Icon(Icons.more_vert_rounded, color: Colors.white54),
+                onPressed: () => songMenu(context, song),
+              ),
+            ]),
             onTap: () => store.play(songs, index),
             onLongPress: () => songMenu(context, song),
           ),

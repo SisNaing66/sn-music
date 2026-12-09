@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'download.dart';
 import 'main.dart';
 import 'store.dart';
 import 'widgets.dart';
@@ -193,6 +194,8 @@ class PlayerPage extends StatelessWidget {
                                       const TextStyle(color: Colors.white60)),
                             ]),
                       ),
+                      if (store.find(item.id) case final song?)
+                        DownloadButton(song),
                       LikeButton(item.id),
                     ]),
                     const SizedBox(height: 8),

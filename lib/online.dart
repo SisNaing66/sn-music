@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'l10n.dart';
-import 'settings.dart';
 import 'songs.dart';
 import 'store.dart';
 import 'widgets.dart';
@@ -31,31 +30,24 @@ class OnlinePage extends StatelessWidget {
           length: 2,
           child: Column(children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 8, 0),
-              child: Row(children: [
-                Expanded(
-                  child: Text(tr('online'),
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w800)),
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.high_quality_rounded),
-                  label: Text(tr('quality')),
-                  onPressed: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const SettingsPage())),
-                ),
-              ]),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(tr('online'),
+                    style: const TextStyle(
+                        fontSize: 22, fontWeight: FontWeight.w800)),
+              ),
             ),
             TabBar(
               dividerColor: Colors.transparent,
-              tabs: [Tab(text: tr('trending')), Tab(text: tr('radio'))],
+              tabs: [Tab(text: tr('trending')), Tab(text: tr('canDownload'))],
             ),
             Expanded(
               child: TabBarView(children: [
                 list(store.trending, store.trendingLoading,
                     store.trendingFailed, store.loadTrending),
-                list(store.radio, store.radioLoading, store.radioFailed,
-                    store.loadStations),
+                list(store.free, store.freeLoading, store.freeFailed,
+                    store.loadFree),
               ]),
             ),
           ]),
