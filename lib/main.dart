@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'home.dart';
 import 'store.dart';
 
-const accent = Color(0xFF8B5CF6);
-const background = Color(0xFF121212);
-const surface = Color(0xFF242424);
+const accent = Color(0xFF9D6BFF);
+const accent2 = Color(0xFFFF6B9D);
+const background = Color(0xFF0B0A12);
+const surface = Color(0xFF1A1826);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +16,12 @@ Future<void> main() async {
     androidNotificationChannelName: 'Music',
     androidNotificationOngoing: true,
   );
-  await store.loadFavorites();
+  await store.loadSettings();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: background,
+  ));
   runApp(MaterialApp(
     title: 'SN Music',
     debugShowCheckedModeBanner: false,

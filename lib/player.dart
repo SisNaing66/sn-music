@@ -42,9 +42,13 @@ class LikeButton extends StatelessWidget {
         builder: (context, _) {
           final liked = store.favorites.contains(id);
           return IconButton(
-            icon: Icon(liked ? Icons.favorite : Icons.favorite_border,
-                color: liked ? accent : null),
-            onPressed: () => store.toggleFavorite(id),
+            icon: Icon(
+                liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                color: liked ? accent2 : null),
+            onPressed: () {
+              final song = store.find(id);
+              if (song != null) store.toggleFavorite(song);
+            },
           );
         },
       );
@@ -61,7 +65,7 @@ class MiniPlayer extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
             child: Material(
               color: Color.lerp(coverColor(item.id), Colors.black, 0.55),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(18),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => Navigator.push(context,
@@ -70,7 +74,7 @@ class MiniPlayer extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Row(children: [
-                      Cover(item.id, size: 42),
+                      Cover(item.id, art: item.artUri, size: 44),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(item.title,
@@ -144,8 +148,31 @@ class PlayerPage extends StatelessWidget {
                     Expanded(
                       child: Center(
                         child: LayoutBuilder(
-                          builder: (context, box) => Cover(item.id,
-                              size: box.biggest.shortestSide, radius: 12),
+                          builder: (context, box) => StreamBuilder<bool>(
+                            stream: player.playingStream,
+                            builder: (context, snap) => AnimatedScale(
+                              scale: snap.data == true ? 1 : 0.86,
+                              duration: const Duration(milliseconds: 350),
+                              curve: Curves.easeOutBack,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(28),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: coverColor(item.id)
+                                          .withValues(alpha: 0.45),
+                                      blurRadius: 48,
+                                      offset: const Offset(0, 20),
+                                    ),
+                                  ],
+                                ),
+                                child: Cover(item.id,
+                                    art: item.artUri,
+                                    size: box.biggest.shortestSide,
+                                    radius: 28),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
