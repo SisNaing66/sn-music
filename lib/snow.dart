@@ -47,7 +47,11 @@ class SnowFall extends StatefulWidget {
 class _SnowFallState extends State<SnowFall>
     with SingleTickerProviderStateMixin {
   late final AnimationController controller =
-      AnimationController(vsync: this, duration: const Duration(seconds: 60));
+      AnimationController(
+          vsync: this,
+          duration: const Duration(seconds: 60),
+          // Keeps moving even when the phone has animations turned off.
+          animationBehavior: AnimationBehavior.preserve);
   final flakes = List.generate(75, (i) => _Flake(Random(i * 7919 + 13)));
 
   void sync() {
@@ -75,7 +79,7 @@ class _SnowFallState extends State<SnowFall>
 
   @override
   Widget build(BuildContext context) {
-    if (!store.snow || MediaQuery.of(context).disableAnimations) {
+    if (!store.snow) {
       return const SizedBox.shrink();
     }
     return IgnorePointer(
