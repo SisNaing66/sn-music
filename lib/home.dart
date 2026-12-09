@@ -28,9 +28,15 @@ class _HomePageState extends State<HomePage> {
         bottom: false,
         child: ListenableBuilder(
           listenable: store,
-          builder: (context, _) => IndexedStack(index: tab, children: const [
+          // The pages must not be const: Flutter skips rebuilding const
+          // widgets, so they would never see songs that finish loading.
+          // ignore: prefer_const_constructors
+          builder: (context, _) => IndexedStack(index: tab, children: [
+            // ignore: prefer_const_constructors
             _Home(),
+            // ignore: prefer_const_constructors
             _Search(),
+            // ignore: prefer_const_constructors
             LibraryPage(),
           ]),
         ),
