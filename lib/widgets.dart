@@ -64,7 +64,7 @@ class Cover extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: art == null
+          child: art?.scheme != 'https'
               ? _generated()
               : Image.network('$art',
                   fit: BoxFit.cover,

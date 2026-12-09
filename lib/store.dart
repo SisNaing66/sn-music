@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -34,7 +36,23 @@ class Store extends ChangeNotifier {
         ..._savedOnline.values,
       ];
 
+  /// The app logo as a file, for the notification of songs without artwork.
+  Uri? _logo;
+
+  Future<void> _saveLogo() async {
+    try {
+      final data = await rootBundle.load('assets/logo.png');
+      final file = File('${Directory.systemTemp.path}/logo.png');
+      await file.writeAsBytes(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+      _logo = file.uri;
+    } catch (e) {
+      debugPrint('logo: $e');
+    }
+  }
+
   Future<void> loadSettings() async {
+    await _saveLogo();
     _prefs = await SharedPreferences.getInstance();
     favorites = (_prefs.getStringList('favorites') ?? []).toSet();
     language = _prefs.getString('language') ?? 'my';
@@ -174,7 +192,7 @@ class Store extends ChangeNotifier {
                     id: s.id,
                     title: s.title,
                     artist: s.artist.isEmpty ? 'SN Music' : s.artist,
-                    artUri: s.art)),
+                    artUri: s.art ?? _logo)),
         ],
         initialIndex: index,
       );
