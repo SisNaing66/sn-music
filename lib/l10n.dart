@@ -35,7 +35,6 @@ const _text = <String, List<String>>{
   'count': ['{n} ပုဒ်', '{n} songs', '{n} เพลง', '{n} 首', '{n} 曲', '{n}곡', '{n} गाने', '{n} bài', '{n} lagu', '{n} canciones'],
   'phone': ['ဖုန်းထဲက', 'On phone', 'ในเครื่อง', '本机', '端末内', '휴대폰', 'फ़ोन में', 'Trong máy', 'Di ponsel', 'En el teléfono'],
   'recent': ['အသစ်ထည့်ထားတာ', 'Recently added', 'เพิ่มล่าสุด', '最近添加', '最近追加した曲', '최근 추가', 'हाल में जोड़े गए', 'Mới thêm', 'Baru ditambahkan', 'Añadido recientemente'],
-  'trending': ['ခေတ်စားနေတာ', 'Trending', 'กำลังฮิต', '热门', '人気急上昇', '인기 급상승', 'ट्रेंडिंग', 'Thịnh hành', 'Sedang tren', 'Tendencias'],
   'searchHint': ['သီချင်း ရှာရန်', 'Search songs', 'ค้นหาเพลง', '搜索歌曲', '曲を検索', '노래 검색', 'गाने खोजें', 'Tìm bài hát', 'Cari lagu', 'Buscar canciones'],
   'notFound': ['မတွေ့ပါ', 'Nothing found', 'ไม่พบ', '未找到', '見つかりません', '결과 없음', 'कुछ नहीं मिला', 'Không tìm thấy', 'Tidak ditemukan', 'Sin resultados'],
   'noSongs': ['သီချင်း မတွေ့ပါ', 'No songs yet', 'ยังไม่มีเพลง', '暂无歌曲', '曲がありません', '노래가 없어요', 'कोई गाना नहीं', 'Chưa có bài hát', 'Belum ada lagu', 'Aún no hay canciones'],
@@ -55,7 +54,7 @@ const _text = <String, List<String>>{
   'language': ['ဘာသာစကား', 'Language', 'ภาษา', '语言', '言語', '언어', 'भाषा', 'Ngôn ngữ', 'Bahasa', 'Idioma'],
   'youtube': ['YouTube မှာ ရှာမယ်', 'Search on YouTube', 'ค้นหาใน YouTube', '在 YouTube 上搜索', 'YouTube で検索', 'YouTube에서 검색', 'YouTube पर खोजें', 'Tìm trên YouTube', 'Cari di YouTube', 'Buscar en YouTube'],
   'download': ['ဒေါင်းလုဒ်', 'Download', 'ดาวน์โหลด', '下载', 'ダウンロード', '다운로드', 'डाउनलोड', 'Tải xuống', 'Unduh', 'Descargar'],
-  'canDownload': ['ဒေါင်းလို့ရ', 'Downloadable', 'ดาวน์โหลดได้', '可下载', 'ダウンロード可', '다운로드 가능', 'डाउनलोड योग्य', 'Có thể tải', 'Bisa diunduh', 'Descargables'],
   'downloadDone': ['Music/SN Music ထဲ သိမ်းပြီးပါပြီ', 'Saved to Music/SN Music', 'บันทึกไว้ใน Music/SN Music แล้ว', '已保存到 Music/SN Music', 'Music/SN Music に保存しました', 'Music/SN Music에 저장했어요', 'Music/SN Music में सहेजा गया', 'Đã lưu vào Music/SN Music', 'Disimpan di Music/SN Music', 'Guardado en Music/SN Music'],
   'downloadFail': ['ဒေါင်းလုဒ် မအောင်မြင်ပါ', 'Download failed', 'ดาวน์โหลดไม่สำเร็จ', '下载失败', 'ダウンロードに失敗しました', '다운로드 실패', 'डाउनलोड विफल', 'Tải xuống thất bại', 'Gagal mengunduh', 'Error al descargar'],
+  'played': ['နောက်ဆုံး နားထောင်ထားတာ', 'Recently played', 'เล่นล่าสุด', '最近播放', '最近再生した曲', '최근 재생', 'हाल में चलाए गए', 'Nghe gần đây', 'Baru diputar', 'Escuchado recientemente'],
 };

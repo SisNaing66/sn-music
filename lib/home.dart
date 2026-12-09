@@ -34,15 +34,15 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // Each page listens to the store itself, so it can stay const here.
+    // Each page listens to the store itself.
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(index: tab, children: const [
-          _Home(),
-          OnlinePage(),
-          SearchPage(),
-          LibraryPage(),
+        child: IndexedStack(index: tab, children: [
+          const _Home(),
+          OnlinePage(visible: tab == 1),
+          const SearchPage(),
+          const LibraryPage(),
         ]),
       ),
       bottomNavigationBar: ListenableBuilder(
@@ -101,10 +101,7 @@ class _Home extends StatelessWidget {
           }
           final recent = store.local.take(8).toList();
           return RefreshIndicator(
-            onRefresh: () async {
-              await store.loadLocal();
-              await store.loadTrending();
-            },
+            onRefresh: store.loadLocal,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(bottom: 16),
@@ -152,9 +149,9 @@ class _Home extends StatelessWidget {
                         store.local),
                   ]),
                 ),
-                if (store.trending.isNotEmpty) ...[
-                  Heading(tr('trending')),
-                  _Cards(store.trending.take(10).toList()),
+                if (store.played.isNotEmpty) ...[
+                  Heading(tr('played')),
+                  _Cards(store.played),
                 ],
                 Heading(tr('recent')),
                 if (recent.isEmpty)
@@ -292,7 +289,7 @@ class _Cards extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w700)),
-                    Text(songs[i].artist,
+                    Text(subtitle(songs[i]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

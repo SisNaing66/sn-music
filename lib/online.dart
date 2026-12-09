@@ -1,56 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'l10n.dart';
-import 'songs.dart';
-import 'store.dart';
-import 'widgets.dart';
+import 'main.dart';
+import 'youtube.dart';
 
-class OnlinePage extends StatelessWidget {
-  const OnlinePage({super.key});
+/// The Online tab: a search box above the official YouTube site.
+class OnlinePage extends StatefulWidget {
+  const OnlinePage({super.key, required this.visible});
+  final bool visible;
+  @override
+  State<OnlinePage> createState() => _OnlinePageState();
+}
 
-  Widget list(List<Song> songs, bool loading, bool failed,
-      Future<void> Function() reload) {
-    if (loading) return const Center(child: CircularProgressIndicator());
-    if (failed || songs.isEmpty) {
-      return Message(tr(failed ? 'netError' : 'notFound'),
-          icon: Icons.cloud_off_rounded, onRetry: reload);
-    }
-    return RefreshIndicator(
-      onRefresh: reload,
-      child: ListView.builder(
-        itemCount: songs.length,
-        itemBuilder: (context, i) => SongTile(songs, i),
-      ),
-    );
+class _OnlinePageState extends State<OnlinePage> {
+  /// Created on the first visit, so YouTube is not loaded before that.
+  WebViewController? controller;
+  int progress = 0;
+  bool canGoBack = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.visible) _create();
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: store,
-        builder: (context, _) => DefaultTabController(
-          length: 2,
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(tr('online'),
-                    style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w800)),
-              ),
+  void didUpdateWidget(OnlinePage old) {
+    super.didUpdateWidget(old);
+    if (widget.visible && controller == null) _create();
+    // A hidden video must not keep playing.
+    if (!widget.visible && old.visible) pauseVideos(controller);
+  }
+
+  void _create() {
+    controller = youTubeController(
+      Uri.https('m.youtube.com', '/'),
+      onProgress: (value) {
+        if (mounted) setState(() => progress = value);
+      },
+      onUrlChange: () async {
+        final value = await controller!.canGoBack();
+        if (mounted) setState(() => canGoBack = value);
+      },
+    );
+  }
+
+  void search(String query) {
+    if (query.trim().isEmpty) return;
+    controller?.loadRequest(youTubeSearch(query.trim()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final web = controller;
+    if (web == null) return const SizedBox.shrink();
+    return PopScope(
+      canPop: !(widget.visible && canGoBack),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && widget.visible) web.goBack();
+      },
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: TextField(
+            textInputAction: TextInputAction.search,
+            onSubmitted: search,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: surface,
+              prefixIcon: const Icon(Icons.smart_display_rounded,
+                  color: Colors.redAccent),
+              hintText: tr('youtube'),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none),
             ),
-            TabBar(
-              dividerColor: Colors.transparent,
-              tabs: [Tab(text: tr('trending')), Tab(text: tr('canDownload'))],
-            ),
-            Expanded(
-              child: TabBarView(children: [
-                list(store.trending, store.trendingLoading,
-                    store.trendingFailed, store.loadTrending),
-                list(store.free, store.freeLoading, store.freeFailed,
-                    store.loadFree),
-              ]),
-            ),
-          ]),
+          ),
         ),
-      );
+        if (progress < 100) LinearProgressIndicator(value: progress / 100),
+        Expanded(child: WebViewWidget(controller: web)),
+      ]),
+    );
+  }
 }

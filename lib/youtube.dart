@@ -1,7 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'store.dart';
 
-/// The official YouTube mobile site, shown inside the app.
+Uri youTubeSearch(String query) =>
+    Uri.https('m.youtube.com', '/results', {'search_query': query});
+
+/// A web view for the official YouTube mobile site.
+WebViewController youTubeController(
+  Uri start, {
+  required void Function(int) onProgress,
+  VoidCallback? onUrlChange,
+}) {
+  late final WebViewController controller;
+  controller = WebViewController()
+    ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..setBackgroundColor(Colors.black)
+    // Pauses the app's own player when a video starts with sound.
+    ..addJavaScriptChannel('SnMusic',
+        onMessageReceived: (_) => player.pause())
+    ..setNavigationDelegate(NavigationDelegate(
+      onProgress: onProgress,
+      onUrlChange: (_) => onUrlChange?.call(),
+      onPageFinished: (_) => controller.runJavaScript(
+          "if(!window.snHooked){window.snHooked=true;"
+          "document.addEventListener('play',function(e){"
+          "if(!e.target.muted)SnMusic.postMessage('play')},true)}"),
+      // Links that try to open other apps are ignored.
+      onNavigationRequest: (request) => request.url.startsWith('https://')
+          ? NavigationDecision.navigate
+          : NavigationDecision.prevent,
+    ))
+    ..loadRequest(start);
+  return controller;
+}
+
+void pauseVideos(WebViewController? controller) => controller?.runJavaScript(
+    "document.querySelectorAll('video').forEach(function(v){v.pause()})");
+
+/// YouTube results opened from the Search tab.
 class YouTubePage extends StatefulWidget {
   const YouTubePage(this.query, {super.key});
   final String query;
@@ -16,21 +52,10 @@ class _YouTubePageState extends State<YouTubePage> {
   @override
   void initState() {
     super.initState();
-    controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.black)
-      ..setNavigationDelegate(NavigationDelegate(
+    controller = youTubeController(youTubeSearch(widget.query),
         onProgress: (value) {
-          if (mounted) setState(() => progress = value);
-        },
-        // Links that try to open other apps are ignored.
-        onNavigationRequest: (request) =>
-            request.url.startsWith('https://')
-                ? NavigationDecision.navigate
-                : NavigationDecision.prevent,
-      ))
-      ..loadRequest(Uri.https(
-          'm.youtube.com', '/results', {'search_query': widget.query}));
+      if (mounted) setState(() => progress = value);
+    });
   }
 
   @override

@@ -16,8 +16,6 @@ class Store extends ChangeNotifier {
   late SharedPreferences _prefs;
 
   List<Song> local = [];
-  List<Song> trending = [];
-  List<Song> free = [];
   Set<String> favorites = {};
 
   /// Online favorites are saved whole, because online lists change.
@@ -25,11 +23,7 @@ class Store extends ChangeNotifier {
 
   String language = 'my';
   bool loading = true;
-  bool trendingLoading = true;
-  bool freeLoading = true;
   String? localError;
-  bool trendingFailed = false;
-  bool freeFailed = false;
 
   List<Song> get liked => [
         ...local.where((s) => favorites.contains(s.id)),
@@ -56,6 +50,11 @@ class Store extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     favorites = (_prefs.getStringList('favorites') ?? []).toSet();
     language = _prefs.getString('language') ?? 'my';
+    _history = _prefs.getStringList('history') ?? [];
+    player.sequenceStateStream.listen((state) {
+      final item = state.currentSource?.tag;
+      if (item is MediaItem) _remember(item.id);
+    });
     for (final raw in _prefs.getStringList('savedOnline') ?? <String>[]) {
       final song = Song.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       _savedOnline[song.id] = song;
@@ -76,7 +75,6 @@ class Store extends ChangeNotifier {
     } catch (e) {
       debugPrint('notification permission: $e');
     }
-    await Future.wait([loadTrending(), loadFree()]);
   }
 
   Future<void> loadLocal() async {
@@ -90,39 +88,35 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> loadTrending() async {
-    trendingLoading = true;
-    trendingFailed = false;
-    notifyListeners();
-    try {
-      trending = await loadAudius();
-    } catch (e) {
-      debugPrint('audius: $e');
-      trendingFailed = true;
+  /// Last listened songs, newest first, saved as JSON.
+  List<String> _history = [];
+
+  List<Song> get played {
+    final songs = <Song>[];
+    for (final raw in _history) {
+      var song = Song.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      if (song.id.startsWith('local-')) {
+        // Use the file as it is now, and skip it if it was deleted.
+        final matches = local.where((s) => s.id == song.id);
+        if (matches.isEmpty) continue;
+        song = matches.first;
+      }
+      songs.add(song);
     }
-    trendingLoading = false;
-    notifyListeners();
+    return songs;
   }
 
-  /// Popular tracks that their artists allow people to download.
-  Future<void> loadFree() async {
-    freeLoading = true;
-    freeFailed = false;
+  Future<void> _remember(String id) async {
+    final song = find(id);
+    if (song == null) return;
+    final entry = jsonEncode(song.toJson());
+    if (_history.isNotEmpty && _history.first == entry) return;
+    _history = [
+      entry,
+      ..._history.where((raw) => (jsonDecode(raw) as Map)['id'] != id),
+    ].take(20).toList();
     notifyListeners();
-    try {
-      final lists = await Future.wait(
-          [for (final t in ['week', 'month', 'allTime']) loadAudius('', t)]);
-      final seen = <String>{};
-      free = [
-        for (final s in lists.expand((l) => l))
-          if (s.downloadable && seen.add(s.id)) s,
-      ];
-    } catch (e) {
-      debugPrint('audius: $e');
-      freeFailed = true;
-    }
-    freeLoading = false;
-    notifyListeners();
+    await _prefs.setStringList('history', _history);
   }
 
   Future<void> setLanguage(String code) async {
@@ -144,7 +138,7 @@ class Store extends ChangeNotifier {
 
   /// Finds a song by the id the player reports.
   Song? find(String id) {
-    for (final list in [local, trending, free, _savedOnline.values, _queue]) {
+    for (final list in [local, _savedOnline.values, _queue]) {
       for (final s in list) {
         if (s.id == id) return s;
       }
